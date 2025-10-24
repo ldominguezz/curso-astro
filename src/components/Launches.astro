@@ -1,26 +1,19 @@
 ---
-import { type APISpaceXResponse } from "../types/api";
-const res = await fetch("https://api.spacexdata.com/v5/launches/query",{
-    method: "POST",
-    headers: {
-        "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-        query: {},
-        options: {
-            sort:{
-                date_unix: 'asc'
-            },
-            limit: 12
-        },
-    }),
-});
-const {docs} = await res.json() as APISpaceXResponse
-console.log({docs}); 
+import CardLaunch from "./CardLaunch.astro";
+import { getLatestLaunches } from "../services/spacex"; 
+const launches = await getLatestLaunches();
 ---
 
 <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-    <article>
-
-    </article>
+    {
+        launches.map((launch) => (
+            <CardLaunch
+            id={launch.id}
+            img={launch.links.patch.small}
+            flightNumber={launch.flight_number}
+            success={launch.success}
+            details={launch.details}
+            />
+        ))
+    }
 </div>
